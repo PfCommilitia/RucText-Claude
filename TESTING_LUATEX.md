@@ -2,24 +2,38 @@
 
 ## Changes Made
 
-The RucText template has been migrated to use LuaTeX as the default engine with minimum changes:
+The RucText template has been fully migrated to LuaTeX with native font fallback support:
 
 ### Files Modified:
 1. **`.latexmkrc`**
    - Changed `$pdf_mode = 5` (XeTeX) → `$pdf_mode = 4` (LuaTeX)
    - Removed `.xdv` from clean extensions (XeTeX-specific file type)
 
-2. **`RucTextFont.sty`**
-   - Added `iftex` package for engine detection
-   - Conditional package loading:
-     - XeTeX: Uses `xeCJK` package
-     - LuaTeX: Uses `luatexja-fontspec` package
-   - Conditional CJK font commands:
-     - XeTeX: `\setCJKmainfont`, `\setCJKsansfont`, `\setCJKmonofont`
-     - LuaTeX: `\setmainjfont`, `\setsansjfont`, `\setmonojfont`
+2. **`RucTextFont.sty`** - Complete rewrite for LuaTeX
+   - **XeTeX compatibility removed** - LuaTeX-only configuration
+   - Uses `luatexja-fontspec` for CJK font handling
+   - Implements native LuaTeX font fallback using `luaotfload.add_fallback`
+   - Preserves all original fallback chains from XeTeX version
 
-### Backward Compatibility:
-The template remains **fully backward compatible** with XeTeX. You can switch between engines by changing the `$pdf_mode` in `.latexmkrc`.
+### Font Fallback Implementation:
+
+The new implementation uses `luaotfload.add_fallback` (introduced in luaotfload v3.12) to provide comprehensive font fallback support. All original fallback chains are preserved:
+
+**English/Latin Fonts:**
+- **Main**: Cormorant Garamond → FZShuSong-Z01 → Source Han Serif SC → Symbols Nerd Font
+- **Sans**: Noto Sans CJK SC → FZHei-B01 → Symbols Nerd Font
+- **Mono**: Maple Mono → FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font Mono
+- **Math**: STIX Two Math → Cormorant Garamond → FZShuSong-Z01 → Source Han Serif SC → Symbols Nerd Font
+
+**CJK Fonts:**
+- **Main**: FZShuSong-Z01 → Source Han Serif SC → Symbols Nerd Font
+  - **Bold**: FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font
+  - **Italic**: FZKai-Z03 → Symbols Nerd Font
+- **Sans**: FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font
+- **Mono**: FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font Mono
+
+### Breaking Changes:
+⚠️ **XeTeX is no longer supported.** This is a LuaTeX-only template. If you need XeTeX support, use an earlier version or the previous branch.
 
 ---
 
@@ -149,11 +163,12 @@ tlmgr install luatexja
 luaotfload-tool --update --force
 ```
 
-### Error: "iftex.sty not found"
-**Solution:** Install iftex package:
+### Error: "luaotfload.add_fallback" not found
+**Solution:** Update luaotfload to version 3.12 or later:
 ```bash
-tlmgr install iftex
+tlmgr update luaotfload
 ```
+This feature was introduced in luaotfload v3.12. Ensure you have TeX Live 2020 or later.
 
 ### Compilation is very slow
 **Solution:** Clear auxiliary files and rebuild:
@@ -170,31 +185,27 @@ latexmk main.tex
 
 ---
 
-## Reverting to XeTeX
+## Font Requirements
 
-If you encounter issues and need to revert to XeTeX:
+The following fonts must be installed for the template to work:
 
-1. Edit `.latexmkrc`:
-   ```perl
-   $pdf_mode = 4;  # Change this
-   ```
-   to:
-   ```perl
-   $pdf_mode = 5;  # XeTeX
-   ```
+**Primary Fonts:**
+- Cormorant Garamond (Latin serif)
+- Noto Sans CJK SC (Sans-serif, supports both Latin and CJK)
+- Maple Mono (Monospace)
+- STIX Two Math (Mathematics)
 
-2. Add `.xdv` back to clean extensions:
-   ```perl
-   $clean_ext = 'aux bbl blg fdb_latexmk fls lof log lot out synctex.gz toc xdv';
-   ```
+**CJK Fonts:**
+- FZShuSong-Z01 (方正书宋 - Chinese serif)
+- FZHei-B01 (方正黑体 - Chinese sans/bold)
+- FZKai-Z03 (方正楷体 - Chinese italic/calligraphic)
+- Source Han Serif SC (Noto Serif CJK SC - fallback)
 
-3. Recompile:
-   ```bash
-   latexmk -C main.tex
-   latexmk main.tex
-   ```
+**Symbol Fonts:**
+- Symbols Nerd Font
+- Symbols Nerd Font Mono
 
-The `RucTextFont.sty` file will automatically detect XeTeX and use the appropriate packages.
+All fonts are used in fallback chains to ensure comprehensive glyph coverage.
 
 ---
 

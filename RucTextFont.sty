@@ -1,58 +1,134 @@
 \ProvidesPackage{RucTextFont}
 
+% LuaTeX-only font configuration with comprehensive fallback support
+% This package replaces the original XeTeX-based font configuration
+% with native LuaTeX font fallback mechanisms
+
 \RequirePackage{fontspec}
-\RequirePackage{iftex}
-\ifXeTeX
-  \RequirePackage[AutoFallBack, AutoFakeSlant, AutoFakeBold]{xeCJK}
-\else\ifLuaTeX
-  \RequirePackage{luatexja-fontspec}
-\fi\fi
+\RequirePackage{luatexja-fontspec}
 \RequirePackage[math-style=ISO, bold-style=ISO, mathrm=sym]{unicode-math}
 
-\setmainfont{EB Garamond}[
-  FallBack = {FZShuSong-Z01},
-  FallBack = {Source Han Serif SC},
-  FallBack = {Symbols Nerd Font}
+% ============================================================================
+% FONT FALLBACK CHAINS
+% ============================================================================
+% Using luaotfload.add_fallback (introduced in luaotfload v3.12)
+% This provides the same multi-font fallback behavior as the XeTeX version
+
+% Fallback for English main font (Cormorant Garamond)
+% Chain: Cormorant Garamond → FZShuSong-Z01 → Source Han Serif SC → Symbols Nerd Font
+\directlua{
+  luaotfload.add_fallback("enfallback_main", {
+    "FZShuSong-Z01:mode=harf;",
+    "Source Han Serif SC:mode=harf;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+}
+
+% Fallback for English sans font (Noto Sans CJK SC)
+% Chain: Noto Sans CJK SC → FZHei-B01 → Symbols Nerd Font
+\directlua{
+  luaotfload.add_fallback("enfallback_sans", {
+    "FZHei-B01:mode=harf;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+}
+
+% Fallback for English mono font (Maple Mono)
+% Chain: Maple Mono → FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font Mono
+\directlua{
+  luaotfload.add_fallback("enfallback_mono", {
+    "FZHei-B01:mode=harf;",
+    "Noto Sans CJK SC:mode=harf;",
+    "Symbols Nerd Font Mono:mode=harf;"
+  })
+}
+
+% Fallback for math font (STIX Two Math)
+% Chain: STIX Two Math → Cormorant Garamond → FZShuSong-Z01 → Source Han Serif SC → Symbols Nerd Font
+\directlua{
+  luaotfload.add_fallback("mathfallback", {
+    "Cormorant Garamond:mode=harf;",
+    "FZShuSong-Z01:mode=harf;",
+    "Source Han Serif SC:mode=harf;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+}
+
+% Fallback for CJK main font (FZShuSong-Z01)
+% Chain: FZShuSong-Z01 → Source Han Serif SC → Symbols Nerd Font
+\directlua{
+  luaotfload.add_fallback("cjkfallback_main", {
+    "Source Han Serif SC:mode=harf;script=han;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+  luaotfload.add_fallback("cjkfallback_main_bold", {
+    "FZHei-B01:mode=harf;script=han;",
+    "Noto Sans CJK SC:mode=harf;script=han;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+  luaotfload.add_fallback("cjkfallback_main_italic", {
+    "FZKai-Z03:mode=harf;script=han;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+}
+
+% Fallback for CJK sans font (FZHei-B01)
+% Chain: FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font
+\directlua{
+  luaotfload.add_fallback("cjkfallback_sans", {
+    "Noto Sans CJK SC:mode=harf;script=han;",
+    "Symbols Nerd Font:mode=harf;"
+  })
+}
+
+% Fallback for CJK mono font (FZHei-B01)
+% Chain: FZHei-B01 → Noto Sans CJK SC → Symbols Nerd Font Mono
+\directlua{
+  luaotfload.add_fallback("cjkfallback_mono", {
+    "Noto Sans CJK SC:mode=harf;script=han;",
+    "Symbols Nerd Font Mono:mode=harf;"
+  })
+}
+
+% ============================================================================
+% ENGLISH/LATIN FONT CONFIGURATION
+% ============================================================================
+
+\setmainfont{Cormorant Garamond}[
+  RawFeature={fallback=enfallback_main}
 ]
 
-\setsansfont{Sarasa Gothic SC}[
-  FallBack = {FZHei-B01},
-  FallBack = {Symbols Nerd Font}
+\setsansfont{Noto Sans CJK SC}[
+  RawFeature={fallback=enfallback_sans}
 ]
 
 \setmonofont{Maple Mono}[
-  FallBack = {FZHei-B01},
-  FallBack = {Sarasa Gothic SC},
-  FallBack = {Symbols Nerd Font Mono}
+  RawFeature={fallback=enfallback_mono}
 ]
 
 \setmathfont{STIX Two Math}[
-  FallBack={EB Garamond},
-  FallBack={FZShuSong-Z01},
-  FallBack={Source Han Serif SC},
-  FallBack={Symbols Nerd Font}
+  RawFeature={fallback=mathfallback}
 ]
 
-\ifXeTeX
-  \setCJKmainfont[BoldFont={FZHei-B01}, ItalicFont={FZKai-Z03}]{FZShuSong-Z01}
-  \setCJKfallbackfamilyfont{\CJKrmdefault}[]{
-    [BoldFont={Sarasa Gothic SC}] {Source Han Serif SC},
-    [] {Symbols Nerd Font}
-  }
+% ============================================================================
+% CJK FONT CONFIGURATION (via luatexja-fontspec)
+% ============================================================================
 
-  \setCJKsansfont{FZHei-B01}
-  \setCJKfallbackfamilyfont{\CJKsfdefault}[]{
-    [] {Sarasa Gothic SC},
-    [] {Symbols Nerd Font}
-  }
+% Main CJK font: FZShuSong-Z01 with bold (FZHei-B01) and italic (FZKai-Z03)
+\setmainjfont{FZShuSong-Z01}[
+  RawFeature={fallback=cjkfallback_main},
+  BoldFont={FZHei-B01},
+  BoldFeatures={RawFeature={fallback=cjkfallback_main_bold}},
+  ItalicFont={FZKai-Z03},
+  ItalicFeatures={RawFeature={fallback=cjkfallback_main_italic}}
+]
 
-  \setCJKmonofont{FZHei-B01}
-  \setCJKfallbackfamilyfont{\CJKttdefault}[]{
-    [] {Sarasa Gothic SC},
-    [] {Symbols Nerd Font Mono}
-  }
-\else\ifLuaTeX
-  \setmainjfont[BoldFont={FZHei-B01}, ItalicFont={FZKai-Z03}]{FZShuSong-Z01}
-  \setsansjfont{FZHei-B01}
-  \setmonojfont{FZHei-B01}
-\fi\fi
+% CJK sans font: FZHei-B01
+\setsansjfont{FZHei-B01}[
+  RawFeature={fallback=cjkfallback_sans}
+]
+
+% CJK mono font: FZHei-B01
+\setmonojfont{FZHei-B01}[
+  RawFeature={fallback=cjkfallback_mono}
+]
