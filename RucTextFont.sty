@@ -1,7 +1,12 @@
 \ProvidesPackage{RucTextFont}
 
 \RequirePackage{fontspec}
-\RequirePackage[AutoFallBack, AutoFakeSlant, AutoFakeBold]{xeCJK}
+\RequirePackage{iftex}
+\ifXeTeX
+  \RequirePackage[AutoFallBack, AutoFakeSlant, AutoFakeBold]{xeCJK}
+\else\ifLuaTeX
+  \RequirePackage{luatexja-fontspec}
+\fi\fi
 \RequirePackage[math-style=ISO, bold-style=ISO, mathrm=sym]{unicode-math}
 
 \setmainfont{EB Garamond}[
@@ -28,20 +33,26 @@
   FallBack={Symbols Nerd Font}
 ]
 
-\setCJKmainfont[BoldFont={FZHei-B01}, ItalicFont={FZKai-Z03}]{FZShuSong-Z01}
-\setCJKfallbackfamilyfont{\CJKrmdefault}[]{
-  [BoldFont={Sarasa Gothic SC}] {Source Han Serif SC},
-  [] {Symbols Nerd Font}
-}
+\ifXeTeX
+  \setCJKmainfont[BoldFont={FZHei-B01}, ItalicFont={FZKai-Z03}]{FZShuSong-Z01}
+  \setCJKfallbackfamilyfont{\CJKrmdefault}[]{
+    [BoldFont={Sarasa Gothic SC}] {Source Han Serif SC},
+    [] {Symbols Nerd Font}
+  }
 
-\setCJKsansfont{FZHei-B01}
-\setCJKfallbackfamilyfont{\CJKsfdefault}[]{
-  [] {Sarasa Gothic SC},
-  [] {Symbols Nerd Font}
-}
+  \setCJKsansfont{FZHei-B01}
+  \setCJKfallbackfamilyfont{\CJKsfdefault}[]{
+    [] {Sarasa Gothic SC},
+    [] {Symbols Nerd Font}
+  }
 
-\setCJKmonofont{FZHei-B01}
-\setCJKfallbackfamilyfont{\CJKttdefault}[]{
-  [] {Sarasa Gothic SC},
-  [] {Symbols Nerd Font Mono}
-}
+  \setCJKmonofont{FZHei-B01}
+  \setCJKfallbackfamilyfont{\CJKttdefault}[]{
+    [] {Sarasa Gothic SC},
+    [] {Symbols Nerd Font Mono}
+  }
+\else\ifLuaTeX
+  \setmainjfont[BoldFont={FZHei-B01}, ItalicFont={FZKai-Z03}]{FZShuSong-Z01}
+  \setsansjfont{FZHei-B01}
+  \setmonojfont{FZHei-B01}
+\fi\fi
